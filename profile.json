@@ -1,0 +1,23 @@
+{
+  "username": "harshpal130",
+  "name": "Harsh Pal",
+  "accent": "#57e8b8",
+  "roles": ["Full-stack projects", "AI agents", "DSA"],
+  "chips": ["@harshpal130", "learning by building"],
+  "headlines": ["Turning ideas into working apps.", "Exploring AI agents and RAG.", "Building with React, Node.js and Python."],
+  "about": "I enjoy building practical full-stack applications and exploring AI. My repositories cover AI agents, document Q&A, web apps, and data structures & algorithms.",
+  "now": "Exploring AI-powered applications and improving problem-solving skills.",
+  "links": [
+    {"kind": "github", "label": "All repositories", "handle": "Explore my GitHub", "url": "https://github.com/harshpal130?tab=repositories"},
+    {"kind": "website", "label": "Live project", "handle": "InterviewIQ.AI", "url": "https://ai-interview-agent-9ahx.vercel.app/"},
+    {"kind": "website", "label": "Live project", "handle": "BookMind AI", "url": "https://bookmind-ai.streamlit.app/"}
+  ],
+  "work_subtitle": "selected projects",
+  "projects": [
+    {"repo": "AI-interview-AGENT", "description": "AI mock interviews with timed sessions and personalized feedback.", "language": "JavaScript", "language_color": "#f1e05a"},
+    {"repo": "Research-Agent", "description": "Multi-agent research assistant that searches sources and writes reports.", "language": "Python", "language_color": "#3572A5"},
+    {"repo": "RAG-Project", "description": "BookMind AI: upload a PDF and chat with it using retrieval-augmented AI.", "language": "Python", "language_color": "#3572A5"},
+    {"repo": "Moody-Player", "description": "Music recommendations based on facial expressions and detected mood.", "language": "JavaScript", "language_color": "#f1e05a"}
+  ],
+  "tools": ["JavaScript", "Python", "Java", "React", "Node.js", "Express", "MongoDB", "LangChain", "Streamlit", "HTML", "CSS", "Git"]
+}
