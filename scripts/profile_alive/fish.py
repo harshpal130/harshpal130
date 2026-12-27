@@ -1,5 +1,5 @@
 """Draws profile/fish.svg: a fish tank built from the last 12 months of the contribution graph.
-Every day with contributions stays as it is. The fish swims only through the empty days and eats
+Every day with contributions stays as it is. The fish visits empty days and eats
 a small food dot in each one, then the food comes back and it loops.
 Real data from the GitHub GraphQL API. Standard library only.
 
@@ -14,8 +14,8 @@ from city import fetch, level
 
 P, S = 15, 12            # cell pitch, cell size
 GX, GY = 34, 62          # grid origin inside the panel
-SPEED = 68.0             # px per second: a calm swim
-SCALE = 1.25             # fish size
+SPEED = 84.0             # px per second
+SCALE = 1.0              # fish size
 ACCENT = "#d7ff3c"  # set with --accent
 
 
@@ -136,13 +136,18 @@ def render(weeks, total):
     entry = (-50.0, GY + 3 * P + S / 2)
     order = route_through_empty(empty, entry) if empty else []
     pts = [entry] + [center(*e) for e in order] + [(W + 50.0, center(*order[-1])[1] if order else entry[1])]
-    path, L, at = smooth(pts)
-    move = L / SPEED
-    T = move + 2.5
+    # The path and each food dot share exactly the same arc length and
+    # animation clock. Visiting straight line vertices reaches the exact
+    # center of every empty day instead of cutting its corner.
+    path = " ".join(("M" if i == 0 else "L") + f"{x:.3f} {y:.3f}" for i, (x, y) in enumerate(pts))
+    at = [0.0]
+    for a, b in zip(pts, pts[1:]):
+        at.append(at[-1] + math.dist(a, b))
+    L = at[-1]
+    T = L / SPEED
     eaten = {}
     for i, e in enumerate(order):
-        eaten.setdefault(e, at[i + 1] / SPEED / T)
-    back = (move + .4) / T
+        eaten.setdefault(e, at[i + 1] / L)
 
     o = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="Fish tank: a fish swims through the empty days of the contribution graph and eats the food in them.">',
          '<defs><linearGradient id="tank" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="#121a46"/><stop offset=".6" stop-color="#0a1230"/><stop offset="1" stop-color="#05141c"/></linearGradient>'
@@ -164,21 +169,26 @@ def render(weeks, total):
             o.append(f'<rect x="{x}" y="{y}" width="{S}" height="{S}" rx="2.5" fill="{CELLS[level(cnt)]}"/>')
         else:
             o.append(f'<rect x="{x}" y="{y}" width="{S}" height="{S}" rx="2.5" fill="#ffffff" fill-opacity=".05"/>')
-    for (c, r), k in eaten.items():  # food dots in the empty days
+    for (c, r), k in eaten.items():
         cx, cy = center(c, r)
-        g = min(back + c / n * .06, .985)
-        o.append(f'<circle cx="{cx}" cy="{cy}" r="1.8" fill="{FOOD}">'
-                 f'<animate attributeName="opacity" values="1;1;0;0;1;1" keyTimes="0;{k:.4f};{k + .002:.4f};{g:.4f};{min(g + .01, .995):.4f};1" dur="{T:.2f}s" repeatCount="indefinite"/></circle>')
+        # Fade the food exactly when the fish's mouth arrives.
+        # The next cycle restores the food automatically.
+        fade_end = min(k + 0.0015, 0.999999)
+        o.append(f'<circle cx="{cx}" cy="{cy}" r="2.2" fill="{FOOD}">'
+                 f'<animate attributeName="opacity" values="1;1;0;0" keyTimes="0;{k:.8f};{fade_end:.8f};1" dur="{T:.6f}s" repeatCount="indefinite"/></circle>')
 
-    motion = f'path="{path}" rotate="auto" keyPoints="0;1;1" keyTimes="0;{move / T:.4f};1" calcMode="linear" dur="{T:.2f}s" repeatCount="indefinite"'
-    for i in range(1, 4):  # bubble trail
+    # Paced motion is based on the exact path length, just like the food
+    # keyTimes. Do not add any outer translation: the mouth uses the actual
+    # contribution-grid coordinates. Static viewers show a still fish only.
+    motion = f'path="{path}" rotate="auto" calcMode="paced" dur="{T:.6f}s" repeatCount="indefinite"'
+    for i in range(1, 4):
         o.append(f'<circle cx="{-34 * SCALE - i * 8}" cy="{(-1) ** i * 3}" r="{3 - i * .6}" fill="none" stroke="#ffffff" stroke-opacity="{.5 - i * .1:.2f}" stroke-width="1.1">'
                  f'<animateMotion {motion}/></circle>')
-    # A still renderer shows the fish beside the first empty day. In an
-    # animated SVG the outer transform resets before the motion starts.
     fallback_x, fallback_y = center(*order[0]) if order else (W / 2, GY + 3 * P)
-    fallback_x = max(GX + 42, fallback_x)
-    o.append(f'<g transform="translate({fallback_x} {fallback_y})"><set attributeName="transform" to="translate(0 0)" begin="0s"/><g><g transform="scale({SCALE})">{fish_shape()}</g><animateMotion {motion}/></g></g>')
+    # A separate still-only fallback is hidden during playback; it never
+    # affects the moving fish or its coordinate system.
+    o.append(f'<g opacity="1" transform="translate({fallback_x} {fallback_y})"><animate attributeName="opacity" values="0;0" dur="1s" repeatCount="indefinite"/><g transform="scale({SCALE})">{fish_shape()}</g></g>')
+    o.append(f'<g><g transform="scale({SCALE})">{fish_shape()}</g><animateMotion {motion}/></g>')
 
     o.append(f'<text x="{GX}" y="36" {MONO} font-size="14" font-weight="600" fill="{ACCENT}">~/fish-tank</text>')
     o.append(f'<text x="{W - GX}" y="36" {MONO} font-size="12" fill="#8f9bc4" text-anchor="end">the fish only eats empty days. the commits stay.</text>')
