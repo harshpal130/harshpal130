@@ -35,4 +35,4 @@
   <img src="profile/fish.svg" width="100%" alt="Fish tank: a fish swims through the empty days of harshpal130's contribution graph and eats the food in them, while every day with contributions stays. Updated daily.">
 </p>
 
-<p align="center"><sub>Profile graphics adapted from <a href="https://github.com/Yadavbalbir/sudoengineer-resources/tree/main/github-profile">GitHub Profile, Alive</a> by Yadavbalbir · <a href="PROFILE-CREDITS.md">Credits</a></sub></p>
+
